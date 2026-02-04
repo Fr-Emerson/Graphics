@@ -15,6 +15,8 @@ public class Game: GameWindow
 
     
     private int _vertexArrayHandle;
+
+    private int _indexBufferHandle;
     public Game(int width = 1280, int height = 768 ,String title = "Window")
         : base(GameWindowSettings.Default,
             new NativeWindowSettings()
@@ -44,11 +46,15 @@ public class Game: GameWindow
         float[] vertices = new float[]
         {    
             //Primeiros 3 = posição, ultimos 4 = Cor
-            0.0f, 0.5f, 0f,     1f, 0f , 0f, 1f, // vertice 1
-            0.5f, -0.5f, 0.0f,  0f, 1f , 0f, 1f,// vertice 2
-            -0.5f, -0.5f, 0.0f, 0f, 0f , 1f, 1f// vertice 3
+            -0.5f, 0.5f, 0f,     1f, 0f , 0f, 1f, // vertice 0
+            0.5f, 0.5f, 0.0f,    0f, 1f , 0f, 1f,// vertice 1
+            0.5f, -0.5f, 0.0f,   0f, 0f , 1f, 1f,// vertice 2
+            -0.5f, -0.5f, 0.0f,  1f, 1f , 0f, 1f,// vertice 3
         };
-
+        int[] indices = new int[]
+        {
+            0,1,2,0,2,3
+        };
         //Gera o vertex buffer
         _vertexBufferHandle = GL.GenBuffer();
         
@@ -60,6 +66,13 @@ public class Game: GameWindow
         GL.BufferData(BufferTarget.ArrayBuffer,vertices.Length * sizeof(float),vertices,BufferUsage.StaticDraw);
         // Ao vincular o buffer a 0, significa que nenhum buffer será utilizado, servindo basicamente para desvincular
         GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+        
+        _indexBufferHandle = GL.GenBuffer();
+        GL.BindBuffer(BufferTarget.ElementArrayBuffer, _indexBufferHandle);
+        GL.BufferData(BufferTarget.ElementArrayBuffer,indices.Length*sizeof(int),indices,BufferUsage.StaticDraw);
+        GL.BindBuffer(BufferTarget.ElementArrayBuffer, 0);
+        
+        
         
         _vertexArrayHandle = GL.GenVertexArray();
         GL.BindVertexArray(_vertexArrayHandle);
@@ -140,6 +153,9 @@ public class Game: GameWindow
         GL.BindVertexArray(0);
         GL.DeleteVertexArray(_vertexArrayHandle);
         
+        GL.BindBuffer(BufferTarget.ArrayBuffer,0);
+        GL.DeleteBuffer(_indexBufferHandle);
+        
         GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
         GL.DeleteBuffer(_vertexBufferHandle);
         
@@ -162,8 +178,10 @@ public class Game: GameWindow
         GL.UseProgram(_shaderProgramHandle);
         
         GL.BindVertexArray(_vertexArrayHandle);
-        GL.DrawArrays(PrimitiveType.Triangles, 0, 3);
         
+        GL.BindBuffer(BufferTarget.ElementArrayBuffer,_indexBufferHandle);
+        
+        GL.DrawElements(PrimitiveType.Triangles,6,DrawElementsType.UnsignedInt,0);
         Context.SwapBuffers();
         base.OnRenderFrame(args);
     }
